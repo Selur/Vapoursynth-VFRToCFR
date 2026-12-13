@@ -2,8 +2,11 @@ project('VFRToCFR', 'cpp',
   default_options : ['buildtype=release', 'b_ndebug=if-release', 'cpp_std=c++14'],
   meson_version : '>=0.51.0',
   license : 'BSD-3-Clause',
-  version : '1.1.0'
+  version : '1.2.0'
 )
+
+# One library for both hosts: VapourSynth (VapourSynthPluginInit2) and AviSynth+ (AvisynthPluginInit3, vendored 3.7.5 headers).
+avisynth_inc = include_directories('include/avisynth')
 
 # Prefer system VapourSynth headers, fall back to the vendored API 4 headers.
 system_vs_dep = dependency('vapoursynth', version : '>=55', required : false)
@@ -28,7 +31,8 @@ else
   install_dir = join_paths(libdir, 'vapoursynth')
 endif
 
-shared_module('vfrtocfr', 'VFRToCFR.cpp',
+shared_module('vfrtocfr', ['source/Core.cpp', 'source/VSPlugin.cpp', 'source/AVSPlugin.cpp'],
+  include_directories : avisynth_inc,
   dependencies : vapoursynth_dep,
   install : true,
   install_dir : install_dir,
